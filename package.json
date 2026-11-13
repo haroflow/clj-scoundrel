@@ -1,0 +1,19 @@
+{
+  "name": "clj-scoundrel",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "shadow-cljs watch app portfolio",
+    "compile": "shadow-cljs compile app portfolio",
+    "release": "shadow-cljs release app",
+    "test": "clojure -M:kaocha",
+    "test:watch": "clojure -M:kaocha --watch"
+  },
+  "devDependencies": {
+    "shadow-cljs": "3.5.13"
+  },
+  "dependencies": {
+    "snabbdom": "3.5.1"
+  }
+}
+

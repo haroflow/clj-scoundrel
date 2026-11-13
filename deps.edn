@@ -1,0 +1,11 @@
+{:paths ["src" "dev" "test" "resources"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.6"}
+        thheller/shadow-cljs {:mvn/version "3.5.13"}
+        no.cjohansen/replicant {:mvn/version "2026.07.1"}
+        no.cjohansen/nexus {:mvn/version "2026.08.1"}
+        no.cjohansen/dataspex {:mvn/version "2026.11.1"}
+        no.cjohansen/portfolio {:mvn/version "2026.03.1"}}
+ :aliases
+ {:kaocha
+  {:extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}}
+   :main-opts ["-m" "kaocha.runner"]}}}

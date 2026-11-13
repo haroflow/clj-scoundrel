@@ -1,0 +1,25 @@
+{:deps true
+
+ :dev-http {8080 ["resources/public" "classpath:public"]
+            8081 {:root ["resources/public" "classpath:public"]
+                  :push-state/index "portfolio.html"}}
+
+ :builds
+ {:app
+  {:target :browser
+   :output-dir "resources/public/js/app"
+   :asset-path "/js/app"
+   :modules {:main {:init-fn scoundrel.core/init}}
+   :devtools {:after-load scoundrel.core/reload!}}
+
+  :portfolio
+  {:target :browser
+   :output-dir "resources/public/js/portfolio"
+   :asset-path "/js/portfolio"
+   :modules {:main {:init-fn scoundrel.scenes/init}}}
+
+  :test
+  {:target :node-test
+   :output-to "target/node-tests.js"
+   :autorun true}}}
+
