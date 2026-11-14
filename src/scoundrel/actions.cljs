@@ -4,7 +4,6 @@
    [scoundrel.data :as store]
    [scoundrel.logic :as logic]))
 
-;; --- Actions (pure expansions) ---
 (nxr/register-action!
  :actions/take-damage
  (fn [state amount]
@@ -18,8 +17,7 @@
 (nxr/register-action!
  :actions/next-room
  (fn [state]
-   [[:effects/save [:room] (inc (:room state))]
-    [:effects/save [:deck-count] (max 0 (- (:deck-count state) 4))]]))
+   [[:effects/reset (logic/next-room state)]]))
 
 (nxr/register-action!
  :actions/reset

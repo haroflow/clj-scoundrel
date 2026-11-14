@@ -15,7 +15,8 @@
                  :border-radius 10
                  :color "black"
                  :background "rgb(240, 240, 240)"
-                 :user-select :none}
+                 :user-select :none
+                 :box-shadow "0px 2px 5px black"}
          :on {:click (when can-click?
                        [[:actions/pick-card card]])}}
    [:div {:style {:font-size "32px"}} rank (get icons suit)]])
@@ -49,5 +50,17 @@
       (render-card card true))]
 
    [:h5 "Weapon"]
-   (when-let [weapon (:weapon state)]
-     (render-card weapon false))])
+   [:div
+    {:style {:margin-top 25
+             :display "flex"
+             :gap 10}}
+    (when-let [weapon (:weapon state)]
+      (render-card weapon false))
+
+    [:div {:style {:display "flex"
+                   :gap 30}}
+     (for [i (range (count (:kill-list state)))]
+       (let [kill (get (:kill-list state) i)]
+         [:div {:style {:position :absolute
+                        :transform (str "translateX(" (* i 40) "px)")}}
+          (render-card kill false)]))]]])

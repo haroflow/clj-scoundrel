@@ -42,9 +42,10 @@
                               {:rank 4 :suit :hearts}))))
 
     (testing "picking an invalid card keeps the same hand"
-      (is (= {:hp 20 :hand hand}
-             (sut/picked-card {:hp 20 :hand hand}
-                              {:rank 1 :suit :clubs})))))
+      (is (= {:hand hand}
+             (-> (sut/picked-card {:hp 20 :hand hand}
+                                  {:rank 1 :suit :clubs})
+                 (select-keys [:hand]))))))
 
   (testing "picking a heart card heals the player up to 20 HP"
     (let [cards [{:rank 1 :suit :spades}
@@ -62,12 +63,95 @@
              (sut/picked-card {:hp 17 :hand [{:rank 6 :suit :hearts}]} {:rank 6 :suit :hearts})))))
 
   (testing "picking a diamond card equips the weapon"
-    (is (= {:hp 10 :hand [] :weapon {:rank 7 :suit :diamonds}}
-           (sut/picked-card {:hp 10 :hand []}
-                            {:rank 7 :suit :diamonds}))
+    (is (= {:hp 10
+            :weapon {:rank 7 :suit :diamonds}
+            :kill-list []}
+           (-> (sut/picked-card {:hp 10
+                                 :hand []}
+                                {:rank 7 :suit :diamonds})
+               (select-keys [:hp :weapon :kill-list])))
         "if it has no weapon, equips the weapon")
-    
-    (is (= {:hp 11 :hand [] :weapon {:rank 7 :suit :diamonds}}
-           (sut/picked-card {:hp 11 :hand [] :weapon {:rank 1 :suit :diamonds}}
-                            {:rank 7 :suit :diamonds}))
-        "if there is already a weapon, swaps the weapon")))
+
+    (is (= {:weapon {:rank 7 :suit :diamonds}
+            :kill-list []}
+           (-> (sut/picked-card {:weapon {:rank 1 :suit :diamonds}
+                                 :kill-list [{:rank 10 :suit :clubs}]}
+                                {:rank 7 :suit :diamonds})
+               (select-keys [:weapon :kill-list])))
+        "if there is already a weapon, swaps the weapon, clears kill-list"))
+
+  (testing "picking a clubs/spades card, subtracts card rank from health"
+    (is (= {:hp 13}
+           (-> (sut/picked-card {:hp 20}
+                                {:rank 7 :suit :clubs})
+               (select-keys [:hp]))))
+    (is (= {:hp 12}
+           (-> (sut/picked-card {:hp 20}
+                                {:rank 8 :suit :spades})
+               (select-keys [:hp]))))
+    (is (= {:hp 10}
+           (-> {:hp 20}
+               (sut/picked-card {:rank 8 :suit :clubs})
+               (sut/picked-card {:rank 2 :suit :spades})
+               (select-keys [:hp]))))
+    (is (= {:hp 12}
+           (-> (sut/picked-card {:hp 13}
+                                {:rank 1 :suit :spades})
+               (select-keys [:hp])))
+        "aces count as 1, not 14") ; might change later
+    )
+
+  (testing "picking a clubs/spades card with weapon, calculates and subtracts remaining damage from health"
+    (is (= {:hp 15}
+           (-> (sut/picked-card {:hp 15 :weapon {:rank 10 :suit :diamonds}}
+                                {:rank 10 :suit :clubs})
+               (select-keys [:hp])))
+        "weapon with same rank as monster, health remains the same")
+    (is (= {:hp 15}
+           (-> (sut/picked-card {:hp 15 :weapon {:rank 10 :suit :diamonds}}
+                                {:rank 9 :suit :clubs})
+               (select-keys [:hp])))
+        "weapon rank is higher than monster, health remains the same")
+    (is (= {:hp 12}
+           (-> (sut/picked-card {:hp 15 :weapon {:rank 10 :suit :diamonds}}
+                                {:rank 13 :suit :clubs})
+               (select-keys [:hp])))
+        "weapon rank is lower than monster, subtracts remaining damage from health"))
+
+  (testing "picking a clubs/spades card with weapon, add card to end of kill list"
+    (is (= {:kill-list [{:rank 10 :suit :clubs}
+                        {:rank 5 :suit :spades}]}
+           (-> {:hp 20 :weapon {:rank 10 :suit :diamonds}}
+               (sut/picked-card {:rank 10 :suit :clubs})
+               (sut/picked-card {:rank 5 :suit :spades})
+               (select-keys [:kill-list]))))
+    (is (= {:hp 10
+            :kill-list [{:rank 10 :suit :clubs}]}
+           (-> {:hp 20
+                :weapon {:rank 10 :suit :diamonds}
+                :kill-list [{:rank 10 :suit :clubs}]}
+               (sut/picked-card {:rank 10 :suit :spades})
+               (select-keys [:kill-list :hp])))
+        "can't attack with weapon if last kill is less than or equal to current card")))
+
+(deftest next-room-test
+  (testing "fills hand up to 4 cards from deck, keeps order, increments room number"
+    (is (= {:room 2
+            :hand [:a :b :c :d]
+            :deck [:e :f :g]}
+           (sut/next-room {:room 1
+                           :hand []
+                           :deck [:a :b :c :d :e :f :g]})))
+    (is (= {:room 2
+            :hand [:a :b :c :d]
+            :deck [:e :f :g]}
+           (sut/next-room {:room 1
+                           :hand [:a]
+                           :deck [:b :c :d :e :f :g]}))))
+  (testing "can't go to next room if hand has more than 1 card"
+    (is (= {:room 1
+            :hand [:a :b]
+            :deck [:c :d :e :f :g]}
+           (sut/next-room {:room 1
+                           :hand [:a :b]
+                           :deck [:c :d :e :f :g]})))))
