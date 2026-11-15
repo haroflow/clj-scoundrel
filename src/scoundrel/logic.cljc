@@ -11,7 +11,6 @@
             {:rank rank :suit suit})))
 
 ;; Todo:
-;; Next room button only appears when hand has 0 or 1 cards
 ;; Flee button appears if Next Room button is invisible.
 ;; Flee shuffles the hand, then puts on the bottom of deck
 ;; Can't flee twice in a row
