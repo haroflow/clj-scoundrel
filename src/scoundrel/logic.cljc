@@ -21,6 +21,9 @@
 ;; Can't go to next room if dead
 ;; Refactoring
 
+(defn show-next-room-button? [state]
+  (<= (count (:hand state)) 1))
+
 (defn remove-card-from-hand [hand card]
   (remove #{card} hand))
 

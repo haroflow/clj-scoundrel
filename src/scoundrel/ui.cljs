@@ -1,4 +1,6 @@
-(ns scoundrel.ui)
+(ns scoundrel.ui 
+  (:require
+    [scoundrel.logic :as logic]))
 
 (def icons {:spades "♠️"
             :hearts "♥️"
@@ -36,9 +38,10 @@
     [:button.btn.btn-primary
      {:on {:click [[:actions/heal 4]]}}
      "Heal 4 HP"]
-    [:button.btn
-     {:on {:click [[:actions/next-room]]}}
-     "Go to next room"]
+    (when (logic/show-next-room-button? state) ; maybe show disabled button with tooltip?
+      [:button.btn
+       {:on {:click [[:actions/next-room]]}}
+       "Go to next room"])
     [:button.btn
      {:on {:click [[:actions/reset]]}}
      "Restart"]]

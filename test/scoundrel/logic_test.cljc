@@ -205,3 +205,13 @@
     (is (nil? (sut/check-game-state {:hp 1 :deck [] :hand [:a]})))
     (is (nil? (sut/check-game-state {:hp 1 :deck [:a] :hand []})))
     (is (nil? (sut/check-game-state {:hp 1 :deck [:a] :hand [:b]})))))
+
+(deftest show-next-room-button?-test
+  (testing "hide button if hand has more than 1 card"
+    (is (false? (sut/show-next-room-button? {:hand [:a :b]})))
+    (is (false? (sut/show-next-room-button? {:hand [:a :b :c]})))
+    (is (false? (sut/show-next-room-button? {:hand [:a :b :c :d]}))))
+  
+  (testing "show button if hand has zero or 1 card"
+    (is (true? (sut/show-next-room-button? {:hand []})))
+    (is (true? (sut/show-next-room-button? {:hand [:a]})))))
