@@ -34,12 +34,13 @@
               {:rank 11 :suit :clubs}
               {:rank 7 :suit :diamonds}]]
     (testing "picking a card removes it from the hand"
-      (is (= {:hp 20
-              :hand [{:rank 1 :suit :spades}
-                     {:rank 11 :suit :clubs}
-                     {:rank 7 :suit :diamonds}]}
-             (sut/picked-card {:hp 20 :hand hand}
-                              {:rank 4 :suit :hearts}))))
+      (is (= {:hand []}
+             (-> {:hp 20 :hand hand}
+                 (sut/picked-card {:rank 1 :suit :spades})
+                 (sut/picked-card {:rank 4 :suit :hearts})
+                 (sut/picked-card {:rank 11 :suit :clubs})
+                 (sut/picked-card {:rank 7 :suit :diamonds})
+                 (select-keys [:hand])))))
 
     (testing "picking an invalid card keeps the same hand"
       (is (= {:hand hand}
@@ -60,12 +61,26 @@
       (is (= {:hp 14 :hand [{:rank 1 :suit :spades}
                             {:rank 11 :suit :clubs}
                             {:rank 7 :suit :diamonds}]}
-             (sut/picked-card {:hp 10 :hand cards}
-                              {:rank 4 :suit :hearts})))
+             (-> (sut/picked-card {:hp 10 :hand cards}
+                                  {:rank 4 :suit :hearts})
+                 (select-keys [:hp :hand]))))
       (is (= {:hp 6 :hand []}
-             (sut/picked-card {:hp 1 :hand [{:rank 5 :suit :hearts}]} {:rank 5 :suit :hearts})))
+             (-> (sut/picked-card {:hp 1 :hand [{:rank 5 :suit :hearts}]} {:rank 5 :suit :hearts})
+                 (select-keys [:hp :hand]))))
       (is (= {:hp 20 :hand []}
-             (sut/picked-card {:hp 17 :hand [{:rank 6 :suit :hearts}]} {:rank 6 :suit :hearts})))))
+             (-> (sut/picked-card {:hp 17 :hand [{:rank 6 :suit :hearts}]} {:rank 6 :suit :hearts})
+                 (select-keys [:hp :hand]))))))
+  
+  (testing "picking a heart card sets the flag :healed-in-room"
+    (is (= {:healed-in-room true}
+           (-> (sut/picked-card {:hp 10} {:rank 6 :suit :hearts})
+               (select-keys [:healed-in-room])))))
+  
+  (testing "picking a heart card does not heal if :healed-in-room is true"
+    (let [heart-card {:rank 6 :suit :hearts}]
+      (is (= {:hp 10 :healed-in-room true :hand []}
+             (-> (sut/picked-card {:hp 10 :healed-in-room true :hand [heart-card]} heart-card)
+                 (select-keys [:hp :healed-in-room :hand]))))))
 
   (testing "picking a diamond card equips the weapon"
     (is (= {:hp 10
@@ -170,7 +185,11 @@
             :deck [:c :d :e :f :g]}
            (sut/next-room {:room 1
                            :hand [:a :b]
-                           :deck [:c :d :e :f :g]})))))
+                           :deck [:c :d :e :f :g]}))))
+  
+  (testing "next room removes :healed-in-room flag"
+    (is (nil? (-> (sut/next-room {:room 1 :healed-in-room true})
+                  :healed-in-room)))))
 
 (deftest check-game-state-test
   (testing "game is lost when health reaches zero"
