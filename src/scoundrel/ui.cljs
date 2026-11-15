@@ -42,6 +42,10 @@
       [:button.btn
        {:on {:click [[:actions/next-room]]}}
        "Go to next room"])
+    (when (logic/show-flee-room-button? state) ; maybe show disabled button with tooltip?
+      [:button.btn
+       {:on {:click [[:actions/flee-room]]}}
+       "Flee!"])
     [:button.btn
      {:on {:click [[:actions/reset]]}}
      "Restart"]]

@@ -34,3 +34,7 @@
        (= :win check) (concat [[:effects/alert "You win!"]])
        (= :dead check) (concat [[:effects/alert "You died!"]])))))
 
+(nxr/register-action!
+ :actions/flee-room
+ (fn [state]
+   [[:effects/reset (logic/flee-room state)]]))

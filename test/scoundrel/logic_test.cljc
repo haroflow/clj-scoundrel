@@ -167,16 +167,20 @@
 
 (deftest next-room-test
   (testing "fills hand up to 4 cards from deck, keeps order, increments room number"
-    (is (= {:room 2
+    (is (= {:hp 20
+            :room 2
             :hand [:a :b :c :d]
             :deck [:e :f :g]}
-           (sut/next-room {:room 1
+           (sut/next-room {:hp 20
+                           :room 1
                            :hand []
                            :deck [:a :b :c :d :e :f :g]})))
-    (is (= {:room 2
+    (is (= {:hp 20
+            :room 2
             :hand [:a :b :c :d]
             :deck [:e :f :g]}
-           (sut/next-room {:room 1
+           (sut/next-room {:hp 20
+                           :room 1
                            :hand [:a]
                            :deck [:b :c :d :e :f :g]}))))
   (testing "can't go to next room if hand has more than 1 card"
@@ -187,9 +191,20 @@
                            :hand [:a :b]
                            :deck [:c :d :e :f :g]}))))
   
+  (testing "can't go to next room if :hp is zero"
+    (let [state {:hp 0
+                 :room 1}]
+      (is (= state
+             (-> (sut/next-room state)
+                 (select-keys [:hp :room]))))))
+  
   (testing "next room removes :healed-in-room flag"
-    (is (nil? (-> (sut/next-room {:room 1 :healed-in-room true})
-                  :healed-in-room)))))
+    (is (nil? (-> (sut/next-room {:hp 20 :room 1 :healed-in-room true})
+                  :healed-in-room))))
+  
+  (testing "next room removes :fled flag"
+    (is (nil? (-> (sut/next-room {:hp 20 :room 1 :fled true})
+                  :fled)))))
 
 (deftest check-game-state-test
   (testing "game is lost when health reaches zero"
@@ -215,3 +230,50 @@
   (testing "show button if hand has zero or 1 card"
     (is (true? (sut/show-next-room-button? {:hand []})))
     (is (true? (sut/show-next-room-button? {:hand [:a]})))))
+
+(deftest show-flee-room-button?-test
+  (testing "show flee button if hand has 4 cards"
+    (is (true? (sut/show-flee-room-button? {:hand [:a :b :c :d]})))
+    (is (true? (sut/show-flee-room-button? {:hand [:a :b :c :d] :fled false}))))
+
+  (testing "hide flee button if hand has zero or 1 card"
+    (is (false? (sut/show-flee-room-button? {:hand []})))
+    (is (false? (sut/show-flee-room-button? {:hand [:a]})))
+    (is (false? (sut/show-flee-room-button? {:hand [:a :b]})))
+    (is (false? (sut/show-flee-room-button? {:hand [:a :b :c]}))))
+  
+  (testing "hide flee button if :fled is true, even if hand has 4 cards"
+    (is (false? (sut/show-flee-room-button? {:hand [:a :b :c :d] :fled true})))))
+
+(deftest flee-room-test
+  (testing "can't flee if hand has less than 4 cards"
+    (is (= {:room 1 :hand [:a :b :c] :deck []}
+           (sut/flee-room {:room 1 :hand [:a :b :c] :deck []}))))
+  
+  (testing "can't flee if :fled is true"
+    (is (= {:room 1 :hand [:a :b :c :d] :deck [] :fled true}
+           (sut/flee-room {:room 1 :hand [:a :b :c :d] :deck [] :fled true})))) 
+  
+  (testing "flee should set :fled to true"
+    (is (= {:hp 20 :room 2 :fled true}
+           (-> (sut/flee-room {:hp 20 :room 1 :hand [:a :b :c :d]})
+               (select-keys [:hp :room :fled])))))
+  
+  (testing "can't flee if :hp is zero"
+    (is (= {:hp 0 :room 1 :hand [:a :b :c :d] :deck []}
+           (sut/flee-room {:hp 0 :room 1 :hand [:a :b :c :d] :deck []}))))
+  
+  (testing "flee should put the hand cards shuffled on the bottom of deck and deal a new hand"
+    (let [after-fleeing (sut/flee-room {:room 1
+                                        :hand [:a :b :c :d]
+                                        :deck [:e :f :g :h :i :j :k]
+                                        :hp 20})]
+      (is (= {:room 2 :hand [:e :f :g :h]}
+             (select-keys after-fleeing [:room :hand]))
+          "increments room number and fills hand with 4 top cards from deck")
+      (is (= [:i :j :k]
+             (take 3 (:deck after-fleeing)))
+          "keeps existing bottom deck cards intact")
+      (is (= #{:a :b :c :d}
+             (set (drop 3 (:deck after-fleeing))))
+          "hand cards are shuffled then added to the bottom of the deck"))))

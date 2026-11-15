@@ -23,6 +23,10 @@
 (defn show-next-room-button? [state]
   (<= (count (:hand state)) 1))
 
+(defn show-flee-room-button? [state]
+  (and (= (count (:hand state)) 4)
+       (not (:fled state))))
+
 (defn remove-card-from-hand [hand card]
   (remove #{card} hand))
 
@@ -70,17 +74,18 @@
     (= suit :diamonds) (picked-diamonds-card state card)
     :else (picked-spades-or-clubs-card state card)))
 
+;; TODO maybe rename show-next-room-button? to can-go-to-next-room? and use it here
 (defn next-room [state]
   (let [cards-in-hand (count (:hand state))
         cards-to-get (- 4 cards-in-hand)]
-    (if (> cards-in-hand 1)
+    (if (or (> cards-in-hand 1) (is-dead state))
       state
       (-> state
           (assoc :room (inc (:room state))
                  :hand (concat (:hand state)
                                (take cards-to-get (:deck state)))
                  :deck (drop cards-to-get (:deck state)))
-          (dissoc :healed-in-room)))))
+          (dissoc :healed-in-room :fled)))))
 
 ;; Not happy with this... should we return a :win/:dead flag from picked-card?
 (defn check-game-state [state]
@@ -89,3 +94,14 @@
     (if (and (> (:hp state) 0) (empty? (:deck state)) (empty? (:hand state)))
       :win
       nil)))
+
+(defn flee-room [state]
+  (let [cards-in-hand (count (:hand state))]
+    (if (or (< cards-in-hand 4) (:fled state) (is-dead state))
+      state
+      (-> state
+          (assoc :room (inc (:room state))
+                 :hand (take 4 (:deck state))
+                 :deck (concat (drop 4 (:deck state)) (shuffle (:hand state)))
+                 :fled true)
+          (dissoc :healed-in-room)))))
