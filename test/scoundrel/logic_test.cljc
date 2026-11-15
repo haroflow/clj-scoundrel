@@ -45,7 +45,12 @@
       (is (= {:hand hand}
              (-> (sut/picked-card {:hp 20 :hand hand}
                                   {:rank 1 :suit :clubs})
-                 (select-keys [:hand]))))))
+                 (select-keys [:hand])))))
+    
+    (testing "can't pick cards if dead"
+      (is (= {:hp 0 :hand hand}
+             (sut/picked-card {:hp 0 :hand hand}
+                              {:rank 1 :suit :spades})))))
 
   (testing "picking a heart card heals the player up to 20 HP"
     (let [cards [{:rank 1 :suit :spades}
@@ -73,11 +78,13 @@
         "if it has no weapon, equips the weapon")
 
     (is (= {:weapon {:rank 7 :suit :diamonds}
-            :kill-list []}
+            :kill-list []
+            :hp 10}
            (-> (sut/picked-card {:weapon {:rank 1 :suit :diamonds}
-                                 :kill-list [{:rank 10 :suit :clubs}]}
+                                 :kill-list [{:rank 10 :suit :clubs}]
+                                 :hp 10}
                                 {:rank 7 :suit :diamonds})
-               (select-keys [:weapon :kill-list])))
+               (select-keys [:weapon :kill-list :hp])))
         "if there is already a weapon, swaps the weapon, clears kill-list"))
 
   (testing "picking a clubs/spades card, subtracts card rank from health"
@@ -99,7 +106,11 @@
                                 {:rank 1 :suit :spades})
                (select-keys [:hp])))
         "aces count as 1, not 14") ; might change later
-    )
+    (is (= {:hp 0}
+           (-> (sut/picked-card {:hp 1}
+                                {:rank 2 :suit :spades})
+               (select-keys [:hp])))
+        "health doesn't go below zero"))
 
   (testing "picking a clubs/spades card with weapon, calculates and subtracts remaining damage from health"
     (is (= {:hp 15}
@@ -116,7 +127,12 @@
            (-> (sut/picked-card {:hp 15 :weapon {:rank 10 :suit :diamonds}}
                                 {:rank 13 :suit :clubs})
                (select-keys [:hp])))
-        "weapon rank is lower than monster, subtracts remaining damage from health"))
+        "weapon rank is lower than monster, subtracts remaining damage from health")
+    (is (= {:hp 0}
+           (-> (sut/picked-card {:hp 1 :weapon {:rank 10 :suit :diamonds}}
+                                {:rank 13 :suit :clubs})
+               (select-keys [:hp])))
+        "weapon rank is lower than monster, subtracts remaining damage from health, health doesn't go below zero"))
 
   (testing "picking a clubs/spades card with weapon, add card to end of kill list"
     (is (= {:kill-list [{:rank 10 :suit :clubs}
@@ -155,3 +171,18 @@
            (sut/next-room {:room 1
                            :hand [:a :b]
                            :deck [:c :d :e :f :g]})))))
+
+(deftest check-game-state-test
+  (testing "game is lost when health reaches zero"
+    (is (= :dead (sut/check-game-state {:hp 0}))))
+  
+  (testing "game is lost when there are no cards left and health is zero"
+    (is (= :dead (sut/check-game-state {:hp 0 :deck []}))))
+  
+  (testing "game is won when there are no cards left and health is greater than zero"
+    (is (= :win (sut/check-game-state {:hp 1 :deck [] :hand []}))))
+  
+  (testing "keep playing if health above zero and cards in hand or deck"
+    (is (nil? (sut/check-game-state {:hp 1 :deck [] :hand [:a]})))
+    (is (nil? (sut/check-game-state {:hp 1 :deck [:a] :hand []})))
+    (is (nil? (sut/check-game-state {:hp 1 :deck [:a] :hand [:b]})))))

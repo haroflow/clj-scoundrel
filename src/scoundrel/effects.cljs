@@ -11,3 +11,8 @@
  :effects/reset
  (fn [_ system value]
    (reset! system value)))
+
+(nxr/register-effect!
+ :effects/alert
+ (fn [_ _system msg]
+   (js/alert msg)))

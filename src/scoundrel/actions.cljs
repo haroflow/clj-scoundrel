@@ -1,4 +1,4 @@
-(ns scoundrel.actions 
+(ns scoundrel.actions
   (:require
    [nexus.registry :as nxr]
    [scoundrel.data :as store]
@@ -28,5 +28,9 @@
  :actions/pick-card
  (fn [state card]
    (println "picked card!" card)
-   (let [new-state (logic/picked-card state card)]
-     [[:effects/reset new-state]])))
+   (let [new-state (logic/picked-card state card)
+         check (logic/check-game-state new-state)]
+     (cond-> [[:effects/reset new-state]]
+       (= :win check) (concat [[:effects/alert "You win!"]])
+       (= :dead check) (concat [[:effects/alert "You died!"]])))))
+
