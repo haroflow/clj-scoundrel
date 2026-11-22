@@ -26,9 +26,9 @@
 
 (nxr/register-action!
  :actions/pick-card
- (fn [state card]
-   (println "picked card!" card)
-   (let [new-state (logic/picked-card state card)
+ (fn [state card opt]
+   (println "picked card!" card opt)
+   (let [new-state (logic/picked-card state card opt)
          check (logic/check-game-state new-state)]
      (cond-> [[:effects/reset new-state]]
        (= :win check) (concat [[:effects/alert "You win!"]])

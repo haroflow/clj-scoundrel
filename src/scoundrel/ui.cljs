@@ -7,21 +7,46 @@
             :diamonds "♦️"
             :clubs "♣️"})
 
-(defn render-card [{:keys [rank suit] :as card} can-click?]
-  [:div {:style {:cursor (when can-click? "pointer")
+(defn render-card [{:keys [rank suit] :as card} can-click? has-weapon? kill-list]
+  (let [can-click-card? (and can-click?
+                             (or (#{:hearts :diamonds} suit)
+                                 (not has-weapon?)))]
+   [:div {:replicant/key card ; Without key it might emit :actions/pick-card on the next card as well.
+         :style {:cursor (when can-click-card? "pointer")
                  :width 100
                  :height 150
                  :display "flex"
+                 :flex-direction "column"
                  :align-items "center"
                  :justify-content "center"
                  :border-radius 10
                  :color "black"
                  :background "rgb(240, 240, 240)"
                  :user-select :none
-                 :box-shadow "0px 2px 5px black"}
-         :on {:click (when can-click?
-                       [[:actions/pick-card card]])}}
-   [:div {:style {:font-size "32px"}} rank (get icons suit)]])
+                 :box-shadow "0px 2px 5px black"
+                 :position :relative}
+         :on {:click (when can-click-card? [[:actions/pick-card card]])}}
+   [:div
+    {:style {:font-size "32px"}}
+    rank
+    (get icons suit)]
+   (when (and can-click? (#{:spades :clubs} suit) has-weapon?)
+     [:div {:style {:position :absolute
+                    :bottom 15
+                    :display :flex
+                    :gap 5
+                    :font-size 2}}
+      [:button
+       {:style {:cursor "pointer"}
+        :on {:click [[:actions/pick-card card :barehanded]]}}
+       "👊"]
+      (let [last-kill-rank (:rank (last kill-list))
+            can-use-weapon? (or (nil? last-kill-rank) (< rank last-kill-rank))]
+        [:button
+         {:style {:cursor (when can-use-weapon? "pointer")}
+          :on {:click (when can-use-weapon? [[:actions/pick-card card]])}
+          :disabled (not can-use-weapon?)}
+         "⚔️"])])]))
 
 (defn render-hand [state]
   [:div {:style {:margin-top 25
@@ -29,7 +54,7 @@
                  :gap 10}}
    (let [can-click? (logic/can-pick-card state)]
      (for [card (:hand state)]
-       (render-card card can-click?)))])
+       (render-card card can-click? (:weapon state) (:kill-list state))))])
 
 (defn status-panel [{:keys [hp max-hp room] :as state}]
   [:div.card
@@ -66,12 +91,11 @@
              :display "flex"
              :gap 10}}
     (when-let [weapon (:weapon state)]
-      (render-card weapon false))
+      (render-card weapon false false nil))
 
-    [:div {:style {:display "flex"
-                   :gap 30}}
+    [:div {:style {:position :relative}}
      (for [i (range (count (:kill-list state)))]
        (let [kill (get (:kill-list state) i)]
          [:div {:style {:position :absolute
                         :transform (str "translateX(" (* i 40) "px)")}}
-          (render-card kill false)]))]]])
+          (render-card kill false false nil)]))]]])

@@ -26,13 +26,13 @@
   :title "Cards - clickable"
   [:div
    {:style {:display "flex" :flex-wrap "wrap" :gap "1rem"}}
-   (map #(ui/render-card % false) (sort-by (juxt :suit :rank) logic/deck))])
+   (map #(ui/render-card % true true nil) (sort-by (juxt :suit :rank) logic/deck))])
 
 (defscene cards2
   :title "Cards - not clickable"
   [:div
    {:style {:display "flex" :flex-wrap "wrap" :gap "1rem"}}
-   (map #(ui/render-card % true) (sort-by (juxt :suit :rank) logic/deck))])
+   (map #(ui/render-card % false false nil) (sort-by (juxt :suit :rank) logic/deck))])
 
 (defscene hand
   :title "Hand"
@@ -41,7 +41,8 @@
    (ui/render-hand {:hand (take 3 logic/deck)})
    (ui/render-hand {:hand (take 2 logic/deck)})
    [:p "Can't pick the last card:"]
-   (ui/render-hand {:hand (take 1 logic/deck)})])
+   (ui/render-hand {:hand (take 1 logic/deck)})
+   (ui/render-hand {:hand [{:rank 1 :suit :hearts}]})])
 
 (defn init []
   (dataspex/inspect "Portfolio Loaded" {:ready? true})

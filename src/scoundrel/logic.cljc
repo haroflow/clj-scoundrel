@@ -11,16 +11,19 @@
             {:rank rank :suit suit})))
 
 ;; Todo:
-;; You can choose to use the weapon of attack bare handed.
+;; You can choose to use the weapon or attack bare handed.
 ;; Show discarded cards? The rules says to put all discarded cards face down...
 ;; Show points (I believe it shows the sum of remaining monsters ranks)
 ;;     At the end if hp is zero, find all remaining monsters in deck and subtract their values from your life, this negative score is your score.
 ;;     If hp is not zero, score is equal to HP, or if you have a potion left in the hand it's HP + Potion.
 ;; Win/lose shows up before move/health down.
+;; Should win if there's just one card left in the hand
 ;; Refactoring
 ;; Ace is 14. Seems too high for me, maybe add an option to use ace as 1.
 ;; Animations
 ;; Remove debug buttons
+;; How to Play
+;; Add tooltips to buttons
 
 (defn show-next-room-button? [state]
   (and (<= (count (:hand state)) 1)
@@ -51,8 +54,8 @@
          :hand (remove-card-from-hand (:hand state) card)))
 
 ;; TODO refactor
-(defn picked-spades-or-clubs-card [state {:keys [rank] :as card}]
-  (if (:weapon state)
+(defn picked-spades-or-clubs-card [state {:keys [rank] :as card} opt]
+  (if (and (:weapon state) (not= :barehanded opt))
     (assoc state
            :hp (max 0 (let [wr (some-> state :weapon :rank)
                             last-kill (last (:kill-list state))]
@@ -70,12 +73,15 @@
            :hp (max 0 (- (:hp state) rank))
            :hand (remove-card-from-hand (:hand state) card))))
 
-(defn picked-card [state {:keys [suit] :as card}]
-  (cond
-    (is-dead state) state
-    (= suit :hearts) (picked-health-card state card)
-    (= suit :diamonds) (picked-diamonds-card state card)
-    :else (picked-spades-or-clubs-card state card)))
+(defn picked-card
+  ([state card]
+   (picked-card state card nil))
+  ([state {:keys [suit] :as card} opt]
+   (cond
+     (is-dead state) state
+     (= suit :hearts) (picked-health-card state card)
+     (= suit :diamonds) (picked-diamonds-card state card)
+     :else (picked-spades-or-clubs-card state card opt))))
 
 ;; TODO maybe rename show-next-room-button? to can-go-to-next-room? and use it here
 (defn next-room [state]

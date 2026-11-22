@@ -149,6 +149,25 @@
                                 {:rank 13 :suit :clubs})
                (select-keys [:hp])))
         "weapon rank is lower than monster, subtracts remaining damage from health, health doesn't go below zero"))
+  
+  (testing "picking a clubs/spades card with weapon but fighting barehanded, ignores weapon and subtracts full damage from health"
+    (is (= {:hp 5}
+           (-> (sut/picked-card {:hp 15 :weapon {:rank 10 :suit :diamonds}}
+                                {:rank 10 :suit :clubs}
+                                :barehanded)
+               (select-keys [:hp]))))
+    (is (= {:hp 0}
+           (-> (sut/picked-card {:hp 1 :weapon {:rank 10 :suit :diamonds}}
+                                {:rank 13 :suit :clubs}
+                                :barehanded)
+               (select-keys [:hp])))
+        "health doesn't go below zero")
+    (is (= {:hp 0 :kill-list []}
+           (-> (sut/picked-card {:hp 1 :weapon {:rank 10 :suit :diamonds} :kill-list []}
+                                {:rank 13 :suit :clubs}
+                                :barehanded)
+               (select-keys [:hp :kill-list])))
+        "card doesn't go to kill-list"))
 
   (testing "picking a clubs/spades card with weapon, add card to end of kill list"
     (is (= {:kill-list [{:rank 10 :suit :clubs}
