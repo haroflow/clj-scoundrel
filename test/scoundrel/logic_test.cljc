@@ -1,8 +1,7 @@
 (ns scoundrel.logic-test 
   (:require
    [clojure.test :refer [deftest is testing]]
-   [scoundrel.logic :as sut]
-   [scoundrel.logic :as logic]))
+   [scoundrel.logic :as sut]))
 
 (defn filter-deck-by [deck suit]
   (filter #(= suit (:suit %)) deck))
@@ -303,9 +302,9 @@
 
 (deftest can-pick-card-test
   (testing "can't pick the last card of the hand"
-    (is (false? (logic/can-pick-card {:hand [:a]}))))
+    (is (false? (sut/can-pick-card {:hand [:a]}))))
   
   (testing "can pick if hand has more than one card"
-    (is (true? (logic/can-pick-card {:hand [:a :b]})))
-    (is (true? (logic/can-pick-card {:hand [:a :b :c]})))
-    (is (true? (logic/can-pick-card {:hand [:a :b :c :d]})))))
+    (is (true? (sut/can-pick-card {:hand [:a :b]})))
+    (is (true? (sut/can-pick-card {:hand [:a :b :c]})))
+    (is (true? (sut/can-pick-card {:hand [:a :b :c :d]})))))
