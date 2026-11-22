@@ -11,13 +11,9 @@
             {:rank rank :suit suit})))
 
 ;; Todo:
-;; Flee button appears if Next Room button is invisible.
-;; Flee shuffles the hand, then puts on the bottom of deck
-;; Can't flee twice in a row
 ;; Show discarded cards
 ;; Show points (I believe it shows the sum of remaining monsters ranks)
 ;; Win/lose shows up before move/health down.
-;; Can't go to next room if dead
 ;; Refactoring
 
 (defn show-next-room-button? [state]
