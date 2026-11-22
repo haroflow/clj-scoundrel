@@ -34,7 +34,7 @@
    [:div.actions
     [:button.btn.btn-danger
      {:on {:click [[:actions/take-damage 3]]}}
-     "Take 3 damge"]
+     "Take 3 damage"]
     [:button.btn.btn-primary
      {:on {:click [[:actions/heal 4]]}}
      "Heal 4 HP"]
