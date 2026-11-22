@@ -23,7 +23,8 @@
 ;; Remove debug buttons
 
 (defn show-next-room-button? [state]
-  (<= (count (:hand state)) 1))
+  (and (<= (count (:hand state)) 1)
+       (> (get state :hp 0) 0)))
 
 (defn show-flee-room-button? [state]
   (and (= (count (:hand state)) 4)

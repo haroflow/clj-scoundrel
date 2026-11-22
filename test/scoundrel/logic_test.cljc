@@ -224,13 +224,16 @@
 
 (deftest show-next-room-button?-test
   (testing "hide button if hand has more than 1 card"
-    (is (false? (sut/show-next-room-button? {:hand [:a :b]})))
-    (is (false? (sut/show-next-room-button? {:hand [:a :b :c]})))
-    (is (false? (sut/show-next-room-button? {:hand [:a :b :c :d]}))))
+    (is (false? (sut/show-next-room-button? {:hand [:a :b] :hp 1})))
+    (is (false? (sut/show-next-room-button? {:hand [:a :b :c] :hp 1})))
+    (is (false? (sut/show-next-room-button? {:hand [:a :b :c :d] :hp 1}))))
+  
+  (testing "hide button if dead"
+    (is (false? (sut/show-next-room-button? {:hp 0 :hand [:a]}))))
   
   (testing "show button if hand has zero or 1 card"
-    (is (true? (sut/show-next-room-button? {:hand []})))
-    (is (true? (sut/show-next-room-button? {:hand [:a]})))))
+    (is (true? (sut/show-next-room-button? {:hand [] :hp 1})))
+    (is (true? (sut/show-next-room-button? {:hand [:a] :hp 1})))))
 
 (deftest show-flee-room-button?-test
   (testing "show flee button if hand has 4 cards"
