@@ -34,6 +34,15 @@
    {:style {:display "flex" :flex-wrap "wrap" :gap "1rem"}}
    (map #(ui/render-card % true) (sort-by (juxt :suit :rank) logic/deck))])
 
+(defscene hand
+  :title "Hand"
+  [:div
+   (ui/render-hand {:hand (take 4 logic/deck)})
+   (ui/render-hand {:hand (take 3 logic/deck)})
+   (ui/render-hand {:hand (take 2 logic/deck)})
+   [:p "Can't pick the last card:"]
+   (ui/render-hand {:hand (take 1 logic/deck)})])
+
 (defn init []
   (dataspex/inspect "Portfolio Loaded" {:ready? true})
   (r/set-dispatch!

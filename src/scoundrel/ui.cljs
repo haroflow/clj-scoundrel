@@ -23,6 +23,14 @@
                        [[:actions/pick-card card]])}}
    [:div {:style {:font-size "32px"}} rank (get icons suit)]])
 
+(defn render-hand [state]
+  [:div {:style {:margin-top 25
+                 :display "flex"
+                 :gap 10}}
+   (let [can-click? (logic/can-pick-card state)]
+     (for [card (:hand state)]
+       (render-card card can-click?)))])
+
 (defn status-panel [{:keys [hp max-hp room] :as state}]
   [:div.card
    [:div.header
@@ -50,12 +58,7 @@
      {:on {:click [[:actions/reset]]}}
      "Restart"]]
 
-   [:div {:style {:margin-top 25
-                  :display "flex"
-                  :gap 10}}
-    (let [can-click? (logic/can-pick-card state)]
-      (for [card (:hand state)]
-        (render-card card can-click?)))]
+   (render-hand state)
 
    [:h5 "Weapon"]
    [:div
