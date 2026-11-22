@@ -53,8 +53,9 @@
    [:div {:style {:margin-top 25
                   :display "flex"
                   :gap 10}}
-    (for [card (:hand state)]
-      (render-card card true))]
+    (let [can-click? (logic/can-pick-card state)]
+      (for [card (:hand state)]
+        (render-card card can-click?)))]
 
    [:h5 "Weapon"]
    [:div
