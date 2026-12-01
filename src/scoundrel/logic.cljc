@@ -1,7 +1,5 @@
 (ns scoundrel.logic)
 
-;; Todas as cartas, menos jokers e 1/11/12/13 vermelhos
-
 (def deck
   (concat (for [rank (range 1 14)
                 suit #{:spades :clubs}]

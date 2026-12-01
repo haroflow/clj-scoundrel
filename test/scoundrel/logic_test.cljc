@@ -3,7 +3,7 @@
    [clojure.test :refer [deftest is testing]]
    [scoundrel.logic :as sut]))
 
-(defn filter-deck-by [deck suit]
+(defn- filter-deck-by [deck suit]
   (filter #(= suit (:suit %)) deck))
 
 (deftest deck-test
