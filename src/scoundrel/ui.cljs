@@ -7,10 +7,10 @@
             :diamonds "♦️"
             :clubs "♣️"})
 
-(defn render-card [{:keys [rank suit] :as card} can-click? has-weapon? kill-list]
+(defn render-card [{:keys [rank suit] :as card} can-click? weapon kill-list]
   (let [can-click-card? (and can-click?
                              (or (#{:hearts :diamonds} suit)
-                                 (not has-weapon?)))]
+                                 (not weapon)))]
    [:div {:replicant/key card ; Without key it might emit :actions/pick-card on the next card as well.
          :style {:cursor (when can-click-card? "pointer")
                  :width 100
@@ -30,20 +30,24 @@
     {:style {:font-size "32px"}}
     rank
     (get icons suit)]
-   (when (and can-click? (#{:spades :clubs} suit) has-weapon?)
+   (when (and can-click? (#{:spades :clubs} suit) weapon)
      [:div {:style {:position :absolute
                     :bottom 15
                     :display :flex
                     :gap 5
                     :font-size 2}}
       [:button
-       {:style {:cursor "pointer"}
+       {:title (str "Fight barehanded. You will take " rank " damage.")
+        :style {:cursor "pointer"}
         :on {:click [[:actions/pick-card card :barehanded]]}}
        "👊"]
       (let [last-kill-rank (:rank (last kill-list))
             can-use-weapon? (or (nil? last-kill-rank) (< rank last-kill-rank))]
         [:button
-         {:style {:cursor (when can-use-weapon? "pointer")}
+         {:title (if can-use-weapon?
+                   (str "Fight with weapon. You will take " (max 0 (- rank (:rank weapon))) " damage.")
+                   (str "Can't use weapon: monster (" rank ") must be weaker than last kill (" last-kill-rank ")"))
+          :style {:cursor (when can-use-weapon? "pointer")}
           :on {:click (when can-use-weapon? [[:actions/pick-card card]])}
           :disabled (not can-use-weapon?)}
          "⚔️"])])]))
