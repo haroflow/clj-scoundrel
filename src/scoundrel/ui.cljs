@@ -89,11 +89,10 @@
                   :margin-top 10}}
     (str (count (:deck state)) " cards left")]])
 
-(defn main [{:keys [hp max-hp room] :as state}]
+(defn main [{:keys [hp max-hp] :as state}]
   [:div.card
    [:div.header
-    [:h1.title "Scoundrel"]
-    [:span.stat-badge "Room #" room]]
+    [:h1.title "Scoundrel"]]
    [:div.stats
     [:div.stat-badge "HP: " hp " / " max-hp]]
    [:div.actions

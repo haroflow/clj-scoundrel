@@ -12,7 +12,6 @@
   (let [shuffled-deck (shuffle deck)]
     {:hp 20
      :max-hp 20
-     :room 1
      :deck (drop 4 shuffled-deck)
      :hand (take 4 shuffled-deck)}))
 
@@ -82,8 +81,7 @@
     (if (or (> cards-in-hand 1) (is-dead state))
       state
       (-> state
-          (assoc :room (inc (:room state))
-                 :hand (concat (:hand state)
+          (assoc :hand (concat (:hand state)
                                (take cards-to-get (:deck state)))
                  :deck (drop cards-to-get (:deck state)))
           (dissoc :healed-in-room :fled)))))
@@ -103,8 +101,7 @@
     (if (or (< cards-in-hand 4) (:fled state) (is-dead state))
       state
       (-> state
-          (assoc :room (inc (:room state))
-                 :hand (take 4 (:deck state))
+          (assoc :hand (take 4 (:deck state))
                  :deck (concat (drop 4 (:deck state)) (shuffle (:hand state)))
                  :fled true)
           (dissoc :healed-in-room)))))
