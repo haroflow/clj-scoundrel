@@ -232,11 +232,11 @@
   (testing "game is lost when there are no cards left and health is zero"
     (is (= :dead (sut/check-game-state {:hp 0 :deck []}))))
   
-  (testing "game is won when there are no cards left and health is greater than zero"
-    (is (= :win (sut/check-game-state {:hp 1 :deck [] :hand []}))))
+  (testing "game is won when there are no cards left on the deck, hand has one card and health is greater than zero"
+    (is (= :win (sut/check-game-state {:hp 1 :deck [] :hand [:a]}))))
   
   (testing "keep playing if health above zero and cards in hand or deck"
-    (is (nil? (sut/check-game-state {:hp 1 :deck [] :hand [:a]})))
+    (is (nil? (sut/check-game-state {:hp 1 :deck [] :hand [:a :b]})))
     (is (nil? (sut/check-game-state {:hp 1 :deck [:a] :hand []})))
     (is (nil? (sut/check-game-state {:hp 1 :deck [:a] :hand [:b]})))))
 

@@ -91,7 +91,9 @@
 (defn check-game-state [state]
   (if (zero? (:hp state))
     :dead
-    (if (and (> (:hp state) 0) (empty? (:deck state)) (empty? (:hand state)))
+    (if (and (> (:hp state) 0)
+             (empty? (:deck state))
+             (= 1 (count (:hand state))))
       :win
       nil)))
 
