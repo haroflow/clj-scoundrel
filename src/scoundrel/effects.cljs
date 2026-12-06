@@ -15,4 +15,4 @@
 (nxr/register-effect!
  :effects/alert
  (fn [_ _system msg]
-   (js/alert msg)))
+   (js/setTimeout #(js/alert msg) 0))) ; Trigger after redraw
