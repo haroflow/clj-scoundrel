@@ -4,23 +4,25 @@
             [replicant.dom :as r]
             [scoundrel.actions]
             [scoundrel.effects]
-            [scoundrel.data :as store]
+            [scoundrel.logic :as logic]
             [scoundrel.ui :as ui]))
+
+(defonce store (atom (logic/initial-state)))
 
 (nxr/register-system->state! deref)
 
 (defn render! []
   (when-let [el (js/document.getElementById "app")]
-    (r/render el [:main.container (ui/status-panel @store/store)])))
+    (r/render el [:main.container (ui/status-panel @store)])))
 
-(defn reload! []
+(defn ^{:dev/after-load true :export true} reload []
   (render!))
 
-(defn init []
-  (dataspex/inspect "App State" store/store)
+(defn ^:export init []
+  (dataspex/inspect "App State" store)
   (r/set-dispatch!
    (fn [dispatch-data actions]
-     (nxr/dispatch store/store dispatch-data actions)))
-  (add-watch store/store ::render (fn [_ _ _ _] (render!)))
+     (nxr/dispatch store dispatch-data actions)))
+  (add-watch store ::render (fn [_ _ _ _] (render!)))
   (render!))
 

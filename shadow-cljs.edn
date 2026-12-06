@@ -9,8 +9,7 @@
   {:target :browser
    :output-dir "resources/public/js/app"
    :asset-path "/js/app"
-   :modules {:main {:init-fn scoundrel.core/init}}
-   :devtools {:after-load scoundrel.core/reload!}}
+   :modules {:main {:init-fn scoundrel.core/init}}}
 
   :portfolio
   {:target :browser

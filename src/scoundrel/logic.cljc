@@ -8,6 +8,14 @@
                 suit #{:hearts :diamonds}]
             {:rank rank :suit suit})))
 
+(defn initial-state []
+  (let [shuffled-deck (shuffle deck)]
+    {:hp 20
+     :max-hp 20
+     :room 1
+     :deck (drop 4 shuffled-deck)
+     :hand (take 4 shuffled-deck)}))
+
 (defn show-next-room-button? [state]
   (and (<= (count (:hand state)) 1)
        (> (get state :hp 0) 0)))

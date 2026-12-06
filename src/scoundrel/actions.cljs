@@ -1,7 +1,6 @@
 (ns scoundrel.actions
   (:require
    [nexus.registry :as nxr]
-   [scoundrel.data :as store]
    [scoundrel.logic :as logic]))
 
 (nxr/register-action!
@@ -22,7 +21,7 @@
 (nxr/register-action!
  :actions/reset
  (fn [_state]
-   [[:effects/reset (store/initial-state)]]))
+   [[:effects/reset (logic/initial-state)]]))
 
 (nxr/register-action!
  :actions/pick-card
