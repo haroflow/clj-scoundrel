@@ -49,8 +49,7 @@
          "⚔️"])])]))
 
 (defn render-hand [state]
-  [:div {:style {:margin-top 25
-                 :display "flex"
+  [:div {:style {:display "flex"
                  :gap 10}}
    (let [can-click? (logic/can-pick-card state)]
      (for [card (:hand state)]
@@ -67,25 +66,43 @@
      {:on {:click [[:actions/reset]]}}
      "Restart"]]])
 
+(defn render-card-back [state]
+  (let [can-go-to-next-room? (logic/show-next-room-button? state)]
+    [:div {:style {:width 100
+                   :height 150
+                   :border-radius 10
+                   :overflow "hidden"
+                   :background-image "url('/img/card-back.png')"
+                   :background-size "160%"
+                   :background-position "center"
+                   :user-select :none
+                   :box-shadow "0px 2px 5px black"
+                   :position :relative
+                   :cursor (when can-go-to-next-room? :pointer)}
+           :class (when can-go-to-next-room? :pulse)
+           :on {:click (when can-go-to-next-room? [[:actions/next-room]])}}]))
+
+(defn render-deck [state]
+  [:div
+   (render-card-back state)
+   [:div {:style {:text-align :center
+                  :margin-top 10}}
+    (str (count (:deck state)) " cards left")]])
+
 (defn main [{:keys [hp max-hp room] :as state}]
   [:div.card
    [:div.header
     [:h1.title "Scoundrel"]
     [:span.stat-badge "Room #" room]]
    [:div.stats
-    [:div.stat-badge "HP: " hp " / " max-hp]
-    [:div.stat-badge "Deck: " (count (:deck state)) " cards left"]]
+    [:div.stat-badge "HP: " hp " / " max-hp]]
    [:div.actions
     [:button.btn.btn-danger
      {:on {:click [[:actions/take-damage 3]]}}
      "Take 3 damage"]
     [:button.btn.btn-primary
      {:on {:click [[:actions/heal 4]]}}
-     "Heal 4 HP"]
-    (when (logic/show-next-room-button? state) ; maybe show disabled button with tooltip?
-      [:button.btn
-       {:on {:click [[:actions/next-room]]}}
-       "Go to next room"])
+     "Heal 4 HP"] 
     (when (logic/show-flee-room-button? state) ; maybe show disabled button with tooltip?
       [:button.btn
        {:on {:click [[:actions/flee-room]]}}
@@ -94,7 +111,12 @@
      {:on {:click [[:actions/reset]]}}
      "Restart"]]
 
-   (render-hand state)
+   [:div
+    {:style {:display :flex
+             :margin-top 25}}
+    (render-deck state)
+    [:div {:style {:width 15}}]
+    (render-hand state)]
 
    [:h5 "Weapon"]
    [:div

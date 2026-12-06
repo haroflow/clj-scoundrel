@@ -118,3 +118,16 @@ body {
 .btn-block {
   width: 100%;
 }
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.0), 0 2px 5px black;
+  }
+  50% {
+    box-shadow: 0 0 5px 2px rgb(245, 237, 128), 0 2px 5px black;
+  }
+}
+
+.pulse {
+  animation: pulse 1s ease-in-out infinite;
+}
