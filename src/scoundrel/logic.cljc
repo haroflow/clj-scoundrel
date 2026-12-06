@@ -18,6 +18,7 @@
 
 (defn show-next-room-button? [state]
   (and (<= (count (:hand state)) 1)
+       (> (count (:deck state)) 0)
        (> (get state :hp 0) 0)))
 
 (defn show-flee-room-button? [state]
