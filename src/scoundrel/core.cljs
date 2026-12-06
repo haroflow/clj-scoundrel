@@ -13,7 +13,7 @@
 
 (defn render! []
   (when-let [el (js/document.getElementById "app")]
-    (r/render el [:main.container (ui/status-panel @store)])))
+    (r/render el [:main.container (ui/main @store)])))
 
 (defn ^{:dev/after-load true :export true} reload []
   (render!))

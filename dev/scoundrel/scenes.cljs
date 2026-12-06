@@ -7,20 +7,17 @@
             [scoundrel.ui :as ui]))
 
 (defscene full-health
-  :title "Status Panel - Full health"
-  (ui/status-panel
-   {:hp 20
-    :max-hp 20
-    :room 1
-    :deck-count 44}))
+  :title "Game UI"
+  (ui/main (logic/initial-state)))
 
-(defscene low-health
-  :title "Status Panel - Low health"
-  (ui/status-panel
-   {:hp 4
-    :max-hp 20
-    :room 8
-    :deck-count 12}))
+(defscene message-panel-win
+  :title "Game UI - Win"
+  (ui/main (assoc (logic/initial-state) :hand [{:rank 1 :suit :hearts}] :deck [])))
+
+(defscene message-panel-dead
+  :title "Game UI - Dead"
+  (ui/main
+   (assoc (logic/initial-state) :hp 0)))
 
 (defscene cards1
   :title "Cards - clickable"

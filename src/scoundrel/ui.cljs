@@ -56,7 +56,18 @@
      (for [card (:hand state)]
        (render-card card can-click? (:weapon state) (:kill-list state))))])
 
-(defn status-panel [{:keys [hp max-hp room] :as state}]
+(defn message-panel [game-state]
+  [:div.overlay
+   [:div.card
+    (case game-state
+      :win [:h1 "You escaped!"]
+      :dead [:h1 "You died!"]
+      [:h1 "Unknown state!"])
+    [:button.btn.btn-block
+     {:on {:click [[:actions/reset]]}}
+     "Restart"]]])
+
+(defn main [{:keys [hp max-hp room] :as state}]
   [:div.card
    [:div.header
     [:h1.title "Scoundrel"]
@@ -98,4 +109,7 @@
        (let [kill (get (:kill-list state) i)]
          [:div {:style {:position :absolute
                         :transform (str "translateX(" (* i 40) "px)")}}
-          (render-card kill false false nil)]))]]])
+          (render-card kill false false nil)]))]]
+   
+   (when-let [game-state (logic/check-game-state state)]
+     (message-panel game-state))])
