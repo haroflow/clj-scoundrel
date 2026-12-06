@@ -10,6 +10,8 @@ Scoundrel roguelike card game written in Clojure, using:
 
 For rules check out http://stfj.net/?work=scoundrel.
 
+! Work in progress, see TODO.md.
+
 ## How to run
 
 Clone this repository:
