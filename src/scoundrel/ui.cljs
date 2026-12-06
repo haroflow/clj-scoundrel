@@ -89,12 +89,21 @@
                   :margin-top 10}}
     (str (count (:deck state)) " cards left")]])
 
+(defn render-hp [hp max-hp]
+  [:div.stats
+   {:style {:font-size "1.2rem"}}
+   [:div.stat-badge
+    (cond
+      (= hp 0) "☠️ "
+      (= hp max-hp) "♥️ "
+      (< hp max-hp) "💔 ")
+    hp " / " max-hp]])
+
 (defn main [{:keys [hp max-hp] :as state}]
   [:div.card
    [:div.header
-    [:h1.title "Scoundrel"]]
-   [:div.stats
-    [:div.stat-badge "HP: " hp " / " max-hp]]
+    [:h1.title "Scoundrel"]
+    (render-hp hp max-hp)]
    [:div.actions
     [:button.btn.btn-danger
      {:on {:click [[:actions/take-damage 3]]}}

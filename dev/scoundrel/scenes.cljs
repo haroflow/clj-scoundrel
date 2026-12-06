@@ -33,13 +33,20 @@
 
 (defscene hand
   :title "Hand"
-  [:div
+  [:div {:style {:display :flex :flex-direction :column :gap 10}}
    (ui/render-hand {:hand (take 4 logic/deck)})
    (ui/render-hand {:hand (take 3 logic/deck)})
    (ui/render-hand {:hand (take 2 logic/deck)})
    [:p "Can't pick the last card:"]
    (ui/render-hand {:hand (take 1 logic/deck)})
    (ui/render-hand {:hand [{:rank 1 :suit :hearts}]})])
+
+(defscene hp-panel
+  :title "HP Panel"
+  [:div {:style {:display :flex :flex-direction :column :gap 10}}
+   (ui/render-hp 20 20)
+   (ui/render-hp 10 20)
+   (ui/render-hp 0 20)])
 
 (defn init []
   (dataspex/inspect "Portfolio Loaded" {:ready? true})
