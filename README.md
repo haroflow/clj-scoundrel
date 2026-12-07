@@ -1,6 +1,6 @@
 # clj-scoundrel
 
-Scoundrel roguelike card game written in Clojure, using:
+Scoundrel roguelike card game written in Clojure/ClojureScript, using:
 
 - Replicant
 - Nexus

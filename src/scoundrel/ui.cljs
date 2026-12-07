@@ -76,7 +76,7 @@
                    :height 150
                    :border-radius 10
                    :overflow "hidden"
-                   :background-image "url('/img/card-back.png')"
+                   :background-image "url('img/card-back.png')"
                    :background-size "160%"
                    :background-position "center"
                    :user-select :none
