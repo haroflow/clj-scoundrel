@@ -104,11 +104,12 @@
   (let [cards-in-hand (count (:hand state))]
     (if (or (< cards-in-hand 4) (:fled state) (is-dead state))
       state
-      (-> state
-          (assoc :hand (take 4 (:deck state))
-                 :deck (concat (drop 4 (:deck state)) (shuffle (:hand state)))
-                 :fled true)
-          (dissoc :healed-in-room)))))
+      (let [new-deck (concat (:deck state) (shuffle (:hand state)))]
+        (-> state
+            (assoc :hand (take 4 new-deck)
+                   :deck (drop 4 new-deck)
+                   :fled true)
+            (dissoc :healed-in-room))))))
 
 (defn can-pick-card [{:keys [hand deck]}]
   (let [cards-in-hand (count hand)]

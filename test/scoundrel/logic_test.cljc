@@ -301,7 +301,15 @@
           "keeps existing bottom deck cards intact")
       (is (= #{:a :b :c :d}
              (set (drop 3 (:deck after-fleeing))))
-          "hand cards are shuffled then added to the bottom of the deck"))))
+          "hand cards are shuffled then added to the bottom of the deck")))
+  
+  (testing "flee when deck has one card"
+    (let [after-fleeing (sut/flee-room {:hand [:a :b :c :d]
+                                        :deck [:e]
+                                        :hp 20})]
+      (is (= [:e] (take 1 (:hand after-fleeing))))
+      (is (= 4 (count (:hand after-fleeing))))
+      (is (= 1 (count (:deck after-fleeing)))))))
 
 (deftest can-pick-card-test
   (testing "can't pick the last card of the hand if there are cards left"
