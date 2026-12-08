@@ -86,15 +86,19 @@
                  :deck (drop cards-to-get (:deck state)))
           (dissoc :healed-in-room :fled)))))
 
+(defn is-black-card? [card]
+  (contains? #{:spades :clubs} (:suit card)))
+
+(defn is-red-card? [card]
+  (contains? #{:hearts :diamonds} (:suit card)))
+
 ;; Not happy with this... should we return a :win/:dead flag from picked-card?
-(defn check-game-state [state]
-  (if (zero? (:hp state))
-    :dead
-    (if (and (> (:hp state) 0)
-             (empty? (:deck state))
-             (= 1 (count (:hand state))))
-      :win
-      nil)))
+(defn check-game-state [{:keys [hp deck hand]}]
+  (cond
+    (zero? hp) :dead
+    (and (> hp 0) (empty? deck) (<= (count hand) 1)
+         (or (is-red-card? (first hand)) (nil? (first hand)))) :win
+    :else nil))
 
 (defn flee-room [state]
   (let [cards-in-hand (count (:hand state))]
@@ -106,5 +110,7 @@
                  :fled true)
           (dissoc :healed-in-room)))))
 
-(defn can-pick-card [state]
-  (> (count (:hand state)) 1))
+(defn can-pick-card [{:keys [hand]}]
+  (let [cards-in-hand (count hand)]
+    (or (> cards-in-hand 1)
+        (and (= cards-in-hand 1) (is-black-card? (first hand))))))

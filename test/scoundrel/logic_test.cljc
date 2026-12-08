@@ -225,8 +225,16 @@
   (testing "game is lost when there are no cards left and health is zero"
     (is (= :dead (sut/check-game-state {:hp 0 :deck []}))))
   
-  (testing "game is won when there are no cards left on the deck, hand has one card and health is greater than zero"
-    (is (= :win (sut/check-game-state {:hp 1 :deck [] :hand [:a]}))))
+  (testing "game is won when there are no cards left on the deck, hand has no cards and health is greater than zero"
+    (is (= :win (sut/check-game-state {:hp 1 :deck [] :hand []}))))
+  
+  (testing "game is won when there are no cards left on the deck, hand has one red card and health is greater than zero"
+    (is (= :win (sut/check-game-state {:hp 1 :deck [] :hand [{:rank 1 :suit :hearts}]})))
+    (is (= :win (sut/check-game-state {:hp 1 :deck [] :hand [{:rank 1 :suit :diamonds}]}))))
+  
+  (testing "game is not over when there are no cards left on the deck, hand has one black card and health is greater than zero"
+    (is (nil? (sut/check-game-state {:hp 1 :deck [] :hand [{:rank 1 :suit :clubs}]})))
+    (is (nil? (sut/check-game-state {:hp 1 :deck [] :hand [{:rank 1 :suit :spades}]}))))
   
   (testing "keep playing if health above zero and cards in hand or deck"
     (is (nil? (sut/check-game-state {:hp 1 :deck [] :hand [:a :b]})))
@@ -296,10 +304,14 @@
           "hand cards are shuffled then added to the bottom of the deck"))))
 
 (deftest can-pick-card-test
-  (testing "can't pick the last card of the hand"
-    (is (false? (sut/can-pick-card {:hand [:a]}))))
+  (testing "can't pick the last card of the hand if there are cards left"
+    (is (false? (sut/can-pick-card {:hand [:a] :deck [:b]}))))
   
   (testing "can pick if hand has more than one card"
     (is (true? (sut/can-pick-card {:hand [:a :b]})))
     (is (true? (sut/can-pick-card {:hand [:a :b :c]})))
-    (is (true? (sut/can-pick-card {:hand [:a :b :c :d]})))))
+    (is (true? (sut/can-pick-card {:hand [:a :b :c :d]}))))
+  
+  (testing "can pick if hand has one black card and there are no other cards left"
+    (is (true? (sut/can-pick-card {:hand [{:rank 1 :suit :spades}] :deck []})))
+    (is (true? (sut/can-pick-card {:hand [{:rank 1 :suit :clubs}] :deck []})))))
