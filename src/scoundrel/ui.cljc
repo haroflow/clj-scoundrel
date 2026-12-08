@@ -70,6 +70,12 @@
      {:on {:click [[:actions/reset]]}}
      "Restart"]]])
 
+(defn render-empty-deck []
+  [:div {:style {:width 100
+                 :height 150
+                 :border "1px dashed #666"
+                 :border-radius 10}}])
+
 (defn render-card-back [state]
   (let [can-go-to-next-room? (logic/show-next-room-button? state)]
     [:div {:style {:width 100
@@ -88,7 +94,9 @@
 
 (defn render-deck [state]
   [:div
-   (render-card-back state)
+   (if (> (count (:deck state)) 0)
+     (render-card-back state)
+     (render-empty-deck))
    [:div {:style {:text-align :center
                   :margin-top 10}}
     (str (count (:deck state)) " cards left")]])
