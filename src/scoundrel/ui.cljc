@@ -117,12 +117,12 @@
     [:h1.title "Scoundrel"]
     (render-hp hp max-hp)]
    [:div.actions
-    [:button.btn.btn-danger
-     {:on {:click [[:actions/take-damage 3]]}}
-     "Take 3 damage"]
-    [:button.btn.btn-primary
-     {:on {:click [[:actions/heal 4]]}}
-     "Heal 4 HP"] 
+    #_#_[:button.btn.btn-danger
+         {:on {:click [[:actions/take-damage 3]]}}
+         "Take 3 damage"]
+      [:button.btn.btn-primary
+       {:on {:click [[:actions/heal 4]]}}
+       "Heal 4 HP"] 
     (when (logic/show-flee-room-button? state) ; maybe show disabled button with tooltip?
       [:button.btn
        {:on {:click [[:actions/flee-room]]}}
@@ -138,20 +138,21 @@
     [:div {:style {:width 15}}]
     (render-hand state)]
 
-   [:h5 "Weapon"]
-   [:div
-    {:style {:margin-top 25
-             :display "flex"
-             :gap 10}}
-    (when-let [weapon (:weapon state)]
-      (render-card weapon false false nil))
+   (when-let [weapon (:weapon state)]
+     [:div
+      [:h5 "Weapon"]
+      [:div
+       {:style {:margin-top 25
+                :display "flex"
+                :gap 10}}
+       (render-card weapon false false nil)
 
-    [:div {:style {:position :relative}}
-     (for [i (range (count (:kill-list state)))]
-       (let [kill (get (:kill-list state) i)]
-         [:div {:style {:position :absolute
-                        :transform (str "translateX(" (* i 40) "px)")}}
-          (render-card kill false false nil)]))]]
+       [:div {:style {:position :relative}}
+        (for [i (range (count (:kill-list state)))]
+          (let [kill (get (:kill-list state) i)]
+            [:div {:style {:position :absolute
+                           :transform (str "translateX(" (* i 40) "px)")}}
+             (render-card kill false false nil)]))]]])
    
    (when-let [game-state (logic/check-game-state state)]
      (message-panel game-state))])
