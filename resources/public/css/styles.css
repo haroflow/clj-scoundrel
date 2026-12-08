@@ -77,12 +77,19 @@ body {
   transition: background 0.15s ease, transform 0.1s ease;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled):not(.disabled) {
   background: #475569;
 }
 
-.btn:active {
+.btn:active:not(:disabled):not(.disabled) {
   transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn.disabled {
+  opacity: 0.45;
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
 .btn-primary {

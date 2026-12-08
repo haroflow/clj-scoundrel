@@ -44,9 +44,9 @@
 (defscene hp-panel
   :title "HP Panel"
   [:div {:style {:display :flex :flex-direction :column :gap 10}}
-   (ui/render-hp 20 20)
-   (ui/render-hp 10 20)
-   (ui/render-hp 0 20)])
+   (ui/hp-panel 20 20)
+   (ui/hp-panel 10 20)
+   (ui/hp-panel 0 20)])
 
 (defn init []
   (dataspex/inspect "Portfolio Loaded" {:ready? true})

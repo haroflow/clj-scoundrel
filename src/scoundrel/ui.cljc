@@ -101,7 +101,7 @@
                   :margin-top 10}}
     (str (count (:deck state)) " cards left")]])
 
-(defn render-hp [hp max-hp]
+(defn hp-panel [hp max-hp]
   [:div.stats
    {:style {:font-size "1.2rem"}}
    [:div.stat-badge
@@ -111,48 +111,58 @@
       (< hp max-hp) "💔 ")
     hp " / " max-hp]])
 
+(defn flee-button [state]
+  (let [can-flee? (logic/show-flee-room-button? state)]
+    [:button.btn
+     {:disabled (not can-flee?)
+      :on       {:click (when can-flee? [[:actions/flee-room]])}
+      :title (when (not can-flee?) "You can't flee twice in a row.")}
+     "Flee"]))
+
+(defn debug-buttons []
+  [:div
+   [:button.btn.btn-danger
+    {:on {:click [[:actions/take-damage 3]]}}
+    "Take 3 damage"]
+   [:button.btn.btn-primary
+    {:on {:click [[:actions/heal 4]]}}
+    "Heal 4 HP"]])
+
+(defn restart-button []
+  [:button.btn
+   {:on {:click [[:actions/reset]]}}
+   "Restart"])
+
+(defn- weapon-panel [weapon kill-list]
+  [:div
+   [:h5 {:style {:margin-bottom 10}} "Equipped Weapon"]
+   [:div
+    {:style {:display    "flex"
+             :gap        10}}
+    (render-card weapon false false nil)
+    [:div {:style {:position :relative}}
+     (for [i (range (count kill-list))]
+       (let [kill (get kill-list i)]
+         [:div {:style {:position  :absolute
+                        :transform (str "translateX(" (* i 40) "px)")}}
+          (render-card kill false false nil)]))]]])
+
 (defn main [{:keys [hp max-hp] :as state}]
   [:div.card
    [:div.header
     [:h1.title "Scoundrel"]
-    (render-hp hp max-hp)]
+    (hp-panel hp max-hp)]
    [:div.actions
-    #_#_[:button.btn.btn-danger
-         {:on {:click [[:actions/take-damage 3]]}}
-         "Take 3 damage"]
-      [:button.btn.btn-primary
-       {:on {:click [[:actions/heal 4]]}}
-       "Heal 4 HP"] 
-    (when (logic/show-flee-room-button? state) ; maybe show disabled button with tooltip?
-      [:button.btn
-       {:on {:click [[:actions/flee-room]]}}
-       "Flee!"])
-    [:button.btn
-     {:on {:click [[:actions/reset]]}}
-     "Restart"]]
-
+    (flee-button state)
+    (restart-button)
+    #_(debug-buttons)]
    [:div
-    {:style {:display :flex
+    {:style {:display    :flex
              :margin-top 25}}
     (render-deck state)
     [:div {:style {:width 15}}]
     (render-hand state)]
-
    (when-let [weapon (:weapon state)]
-     [:div
-      [:h5 "Weapon"]
-      [:div
-       {:style {:margin-top 25
-                :display "flex"
-                :gap 10}}
-       (render-card weapon false false nil)
-
-       [:div {:style {:position :relative}}
-        (for [i (range (count (:kill-list state)))]
-          (let [kill (get (:kill-list state) i)]
-            [:div {:style {:position :absolute
-                           :transform (str "translateX(" (* i 40) "px)")}}
-             (render-card kill false false nil)]))]]])
-   
+     (weapon-panel weapon (:kill-list state)))
    (when-let [game-state (logic/check-game-state state)]
      (message-panel game-state))])
