@@ -34,3 +34,13 @@
  :actions/flee-room
  (fn [state]
    [[:effects/reset (logic/flee-room state)]]))
+
+(nxr/register-action!
+ :actions/show-how-to-play
+ (fn [_state]
+   [[:effects/save [:show-how-to-play] true]]))
+
+(nxr/register-action!
+ :actions/hide-how-to-play
+ (fn [_state]
+   [[:effects/save [:show-how-to-play] false]]))

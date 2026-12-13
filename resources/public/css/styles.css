@@ -25,6 +25,9 @@ body {
   max-width: 720px;
   margin: 3rem auto;
   padding: 0 1.5rem;
+}
+
+.panel {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -81,7 +84,7 @@ body {
 }
 
 .btn:active:not(:disabled):not(.disabled) {
-  transform: scale(0.98);
+  transform: scale(0.95);
 }
 
 .btn:disabled,
@@ -272,3 +275,37 @@ body {
   position: absolute;
 }
 
+.flex {
+  display: flex;
+}
+
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.how-to-play-panel {
+  position: relative;
+  user-select: text;
+  max-height: 100%;
+  overflow: auto;
+  max-width: 600px;
+}
+
+.how-to-play-panel .section {
+  width: 100%;
+  background: rgb(0, 0, 0, 0.2);
+}
+
+.btn-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  border-radius: 100%;
+  width: 35px;
+  height: 35px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
