@@ -125,7 +125,7 @@
    [:div.actions
     (flee-button state)
     (restart-button)
-    (debug-buttons)]
+    #_(debug-buttons)]
    [:div.board
     (render-deck state)
     (render-hand state)]
