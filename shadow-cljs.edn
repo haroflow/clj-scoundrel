@@ -1,7 +1,7 @@
 {:deps true
 
  :dev-http {8080 ["resources/public" "classpath:public"]
-            8081 {:root ["resources/public" "classpath:public"]
+            8081 {:roots ["resources/public" "classpath:public"]
                   :push-state/index "portfolio.html"}}
 
  :builds

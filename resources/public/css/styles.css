@@ -25,14 +25,12 @@ body {
   max-width: 720px;
   margin: 3rem auto;
   padding: 0 1.5rem;
-}
-
-.card {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+  user-select: none;
 }
 
 .header {
@@ -49,6 +47,7 @@ body {
 .stats {
   display: flex;
   gap: 1rem;
+  font-size: 1.2rem;
 }
 
 .stat-badge {
@@ -108,6 +107,8 @@ body {
   border-color: var(--danger);
 }
 
+/* Message Panel Begin
+  Animations inside animations using :replicant/mounting and :replicant/unmounting were cancelling each other, so I moved everything to CSS */
 .overlay {
   position: fixed;
   top: 0;
@@ -119,6 +120,39 @@ body {
   justify-content: center;
   align-items: center;
 }
+
+.overlay {
+  transition: opacity 0.5s;
+  background: rgb(0, 0, 0, 0.5);
+  user-select: none;
+}
+
+.overlay.dead {
+  background: rgb(255, 0, 0, 0.5);
+}
+
+.overlay.mounting, .overlay.unmounting {
+  opacity: 0;
+}
+
+.overlay.unmounting * {
+  /* Transitions from buttons inside the overlay were cancelling overlay animations. */
+  transition: none;
+}
+
+.overlay .message-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+  transition: transform 0.6s;
+}
+
+.overlay.mounting .message-panel, .overlay.unmounting .message-panel {
+  transform: scale(0);
+}
+/* Message Panel End */
 
 .btn-block {
   width: 100%;
@@ -136,3 +170,105 @@ body {
 .pulse {
   animation: pulse 1s ease-in-out infinite;
 }
+
+.board {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.hand {
+  display: flex;
+}
+
+.card {
+  width: 100px;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: black;
+  background: rgb(240, 240, 240);
+  user-select: none;
+  box-shadow: 0px 2px 5px black;
+  position: relative;
+  opacity: 1;
+  margin-right: 10px;
+  transition: opacity 0.3s, width 0.5s;
+}
+
+.card.mounting {
+  opacity: 0;
+  width: 0;
+}
+
+.card.unmounting {
+  opacity: 0;
+  width: 0;
+  margin: 0;
+}
+
+.card-label {
+  font-size: 32px;
+}
+
+.fight-buttons {
+  position: absolute;
+  bottom: 15px;
+  display: flex;
+  gap: 5px;
+  font-size: 2px;
+}
+
+.fight-buttons button:not(:disabled) {
+  cursor: pointer;
+}
+
+.empty-deck {
+  width: 100px;
+  height: 150px;
+  border: 1px dashed #666;
+  border-radius: 10px;
+}
+
+.card-back {
+  width: 100px;
+  height: 150px;
+  border-radius: 10px;
+  overflow: hidden;
+  background-image: url('../img/card-back.png');
+  background-size: 160%;
+  background-position: center;
+  user-select: none;
+  box-shadow: 0px 2px 5px black;
+  position: relative;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.deck-count {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.weapon-panel h5 {
+  margin-bottom: 10px;
+}
+
+.weapon-cards {
+  display: flex;
+  gap: 10px;
+}
+
+.kill-list {
+  position: relative;
+}
+
+.kill-card {
+  position: absolute;
+}
+

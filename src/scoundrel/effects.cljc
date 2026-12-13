@@ -1,6 +1,6 @@
-(ns scoundrel.effects 
+(ns scoundrel.effects
   (:require
-    [nexus.registry :as nxr]))
+   [nexus.registry :as nxr]))
 
 (nxr/register-effect!
  :effects/save
