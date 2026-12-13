@@ -1,6 +1,5 @@
 # TO-DO
 
-- Restart button in modal has a pixel that shows clicks but doesn't trigger action
 - Better UI
     - Show discarded cards? The rules says to put all discarded cards face down.
     - Show points (I believe it shows the sum of remaining monsters ranks)

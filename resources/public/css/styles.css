@@ -81,7 +81,7 @@ body {
 }
 
 .btn:active:not(:disabled):not(.disabled) {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 
 .btn:disabled,
