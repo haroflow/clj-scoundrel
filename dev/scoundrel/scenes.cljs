@@ -19,6 +19,11 @@
   (ui/main
    (assoc (logic/initial-state) :hp 0)))
 
+(defscene how-to-play
+  :title "Game UI - How to Play"
+  (ui/main
+   (assoc (logic/initial-state) :show-how-to-play true)))
+
 (defscene cards1
   :title "Cards - clickable"
   [:div
