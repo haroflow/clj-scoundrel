@@ -184,9 +184,7 @@
     [:h3 "Dying"]
     [:p "If your life reaches zero you die and the game is over!"]
     [:h3 "Winning"]
-    [:p "You win when there are no cards left in the deck!"]
-    
-    ]])
+    [:p "You win when there are no cards left"]]])
 
 (defn main [{:keys [hp max-hp] :as state}]
   [:div.container.panel

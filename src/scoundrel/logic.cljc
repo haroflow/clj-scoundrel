@@ -1,7 +1,7 @@
 (ns scoundrel.logic)
 
 (def deck
-  (concat (for [rank (range 1 14)
+  (concat (for [rank (range 2 15)
                 suit #{:spades :clubs}]
             {:rank rank :suit suit})
           (for [rank (range 2 11)

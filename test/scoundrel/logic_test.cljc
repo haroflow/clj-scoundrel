@@ -21,12 +21,12 @@
       (is (= [9 [2 3 4 5 6 7 8 9 10]]
              (stats diamonds))
           "diamonds has 9 cards, from 2 to 10")
-      (is (= [13 [1 2 3 4 5 6 7 8 9 10 11 12 13]]
+      (is (= [13 [2 3 4 5 6 7 8 9 10 11 12 13 14]]
              (stats clubs))
-          "clubs has 13 cards, from 1 to 13")
-      (is (= [13 [1 2 3 4 5 6 7 8 9 10 11 12 13]]
+          "clubs has 13 cards, from 2 to 14")
+      (is (= [13 [2 3 4 5 6 7 8 9 10 11 12 13 14]]
              (stats spades))
-          "spades has 13 cards, from 1 to 13"))))
+          "spades has 13 cards, from 2 to 14"))))
 
 ;; I feel picked-card is too broad and requires too many parameters making it harder to test and understand.
 ;; If I had broken it up into smaller pieces as I developed it would be easier to read.
