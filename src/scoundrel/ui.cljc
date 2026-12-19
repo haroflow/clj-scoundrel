@@ -40,7 +40,7 @@
 
 (defn render-hand [state]
   [:div.hand
-   (let [can-click? (logic/can-pick-card state)]
+   (let [can-click? (logic/can-pick-card? state)]
      (for [card (:hand state)]
        (render-card card can-click? (:weapon state) (:kill-list state))))])
 
@@ -62,7 +62,7 @@
   [:div.empty-deck])
 
 (defn render-card-back [state]
-  (let [can-go-to-next-room? (logic/show-next-room-button? state)]
+  (let [can-go-to-next-room? (logic/can-go-to-next-room? state)]
     [:div.card-back
      {:class (when can-go-to-next-room? [:pulse :clickable])
       :on {:click (when can-go-to-next-room? [[:actions/next-room]])}}]))
@@ -85,7 +85,7 @@
     hp " / " max-hp]])
 
 (defn flee-button [state]
-  (let [can-flee? (logic/show-flee-room-button? state)]
+  (let [can-flee? (logic/can-flee? state)]
     [:button.btn
      {:disabled (not can-flee?)
       :on {:click (when can-flee? [[:actions/flee-room]])}

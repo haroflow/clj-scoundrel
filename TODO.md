@@ -8,7 +8,6 @@
     - Improve writing on How to Play
     - Add tooltips to buttons
     - Mobile friendly UI
-- Refactoring
 - Ace is supposed to be 14, currently it's 1. Seems too high for me, maybe add an option to use ace as 1 or 14.
 - Add image or gif to Readme.
 - Remove WIP from Readme.

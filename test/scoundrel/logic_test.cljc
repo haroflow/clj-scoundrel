@@ -28,6 +28,8 @@
              (stats spades))
           "spades has 13 cards, from 1 to 13"))))
 
+;; I feel picked-card is too broad and requires too many parameters making it harder to test and understand.
+;; If I had broken it up into smaller pieces as I developed it would be easier to read.
 (deftest picked-card-test
   (let [hand [{:rank 1 :suit :spades}
               {:rank 4 :suit :hearts}
@@ -211,11 +213,11 @@
       (is (= state (sut/next-room state)))))
   
   (testing "next room removes :healed-in-room flag"
-    (is (nil? (-> (sut/next-room {:hp 20 :healed-in-room true})
+    (is (nil? (-> (sut/next-room {:hp 20 :healed-in-room true :deck [:a] :hand []})
                   :healed-in-room))))
   
   (testing "next room removes :fled flag"
-    (is (nil? (-> (sut/next-room {:hp 20 :fled true})
+    (is (nil? (-> (sut/next-room {:hp 20 :fled true :deck [:a] :hand []})
                   :fled)))))
 
 (deftest check-game-state-test
@@ -241,35 +243,36 @@
     (is (nil? (sut/check-game-state {:hp 1 :deck [:a] :hand []})))
     (is (nil? (sut/check-game-state {:hp 1 :deck [:a] :hand [:b]})))))
 
-(deftest show-next-room-button?-test
+(deftest can-go-to-next-room?-test
   (testing "hide button if hand has more than 1 card"
-    (is (false? (sut/show-next-room-button? {:hand [:a :b] :hp 1})))
-    (is (false? (sut/show-next-room-button? {:hand [:a :b :c] :hp 1})))
-    (is (false? (sut/show-next-room-button? {:hand [:a :b :c :d] :hp 1}))))
+    (is (false? (sut/can-go-to-next-room? {:hand [:a :b] :hp 1})))
+    (is (false? (sut/can-go-to-next-room? {:hand [:a :b :c] :hp 1})))
+    (is (false? (sut/can-go-to-next-room? {:hand [:a :b :c :d] :hp 1}))))
   
   (testing "hide button if dead"
-    (is (false? (sut/show-next-room-button? {:hp 0 :hand [:a]}))))
+    (is (false? (sut/can-go-to-next-room? {:hp 0 :hand [:a]}))))
   
   (testing "hide button if deck has no cards left"
-    (is (false? (sut/show-next-room-button? {:hp 20 :hand [:a] :deck []}))))
+    (is (false? (sut/can-go-to-next-room? {:hp 20 :hand [:a] :deck []}))))
   
   (testing "show button if hand has zero or 1 card"
-    (is (true? (sut/show-next-room-button? {:hand [] :hp 1 :deck [:a]})))
-    (is (true? (sut/show-next-room-button? {:hand [:a] :hp 1 :deck [:b]})))))
+    (is (true? (sut/can-go-to-next-room? {:hand [] :hp 1 :deck [:a]})))
+    (is (true? (sut/can-go-to-next-room? {:hand [:a] :hp 1 :deck [:b]})))))
 
-(deftest show-flee-room-button?-test
+(deftest can-flee?-test
   (testing "show flee button if hand has 4 cards"
-    (is (true? (sut/show-flee-room-button? {:hand [:a :b :c :d]})))
-    (is (true? (sut/show-flee-room-button? {:hand [:a :b :c :d] :fled false}))))
+    (is (true? (sut/can-flee? {:hp 10 :hand [:a :b :c :d]})))
+    (is (true? (sut/can-flee? {:hp 20 :hand [:a :b :c :d] :fled false}))))
 
-  (testing "hide flee button if hand has zero or 1 card"
-    (is (false? (sut/show-flee-room-button? {:hand []})))
-    (is (false? (sut/show-flee-room-button? {:hand [:a]})))
-    (is (false? (sut/show-flee-room-button? {:hand [:a :b]})))
-    (is (false? (sut/show-flee-room-button? {:hand [:a :b :c]}))))
+  (testing "hide flee button if hand has zero or 1 card, or if dead"
+    (is (false? (sut/can-flee? {:hand []})))
+    (is (false? (sut/can-flee? {:hand [:a]})))
+    (is (false? (sut/can-flee? {:hand [:a :b]})))
+    (is (false? (sut/can-flee? {:hand [:a :b :c]})))
+    (is (false? (sut/can-flee? {:hand [:a :b :c :d] :hp 0}))))
   
   (testing "hide flee button if :fled is true, even if hand has 4 cards"
-    (is (false? (sut/show-flee-room-button? {:hand [:a :b :c :d] :fled true})))))
+    (is (false? (sut/can-flee? {:hand [:a :b :c :d] :fled true})))))
 
 (deftest flee-room-test
   (testing "can't flee if hand has less than 4 cards"
@@ -311,15 +314,15 @@
       (is (= 4 (count (:hand after-fleeing))))
       (is (= 1 (count (:deck after-fleeing)))))))
 
-(deftest can-pick-card-test
+(deftest can-pick-card?-test
   (testing "can't pick the last card of the hand if there are cards left"
-    (is (false? (sut/can-pick-card {:hand [:a] :deck [:b]}))))
+    (is (false? (sut/can-pick-card? {:hand [:a] :deck [:b]}))))
   
   (testing "can pick if hand has more than one card"
-    (is (true? (sut/can-pick-card {:hand [:a :b]})))
-    (is (true? (sut/can-pick-card {:hand [:a :b :c]})))
-    (is (true? (sut/can-pick-card {:hand [:a :b :c :d]}))))
+    (is (true? (sut/can-pick-card? {:hand [:a :b]})))
+    (is (true? (sut/can-pick-card? {:hand [:a :b :c]})))
+    (is (true? (sut/can-pick-card? {:hand [:a :b :c :d]}))))
   
   (testing "can pick if hand has one black card and there are no other cards left"
-    (is (true? (sut/can-pick-card {:hand [{:rank 1 :suit :spades}] :deck []})))
-    (is (true? (sut/can-pick-card {:hand [{:rank 1 :suit :clubs}] :deck []})))))
+    (is (true? (sut/can-pick-card? {:hand [{:rank 1 :suit :spades}] :deck []})))
+    (is (true? (sut/can-pick-card? {:hand [{:rank 1 :suit :clubs}] :deck []})))))

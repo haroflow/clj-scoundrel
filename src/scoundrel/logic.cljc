@@ -15,105 +15,126 @@
      :deck (drop 4 shuffled-deck)
      :hand (take 4 shuffled-deck)}))
 
-(defn show-next-room-button? [state]
-  (and (<= (count (:hand state)) 1)
-       (> (count (:deck state)) 0)
-       (> (get state :hp 0) 0)))
+(defn- is-alive? [hp]
+  (pos? (or hp 0)))
 
-(defn show-flee-room-button? [state]
-  (and (= (count (:hand state)) 4)
-       (not (:fled state))))
+(defn- is-dead? [hp]
+  (not (is-alive? hp)))
 
-(defn remove-card-from-hand [hand card]
+(defn can-go-to-next-room? [{:keys [hand deck hp]}]
+  (and (<= (count hand) 1)
+       (pos? (count deck))
+       (is-alive? hp)))
+
+(defn can-flee? [{:keys [hand fled hp]}]
+  (and (= 4 (count hand))
+       (not fled)
+       (is-alive? hp)))
+
+(defn- remove-card-from-hand [hand card]
   (remove #{card} hand))
 
-(defn is-dead [state]
-  (zero? (or (:hp state) 0)))
-
-(defn picked-health-card [state card]
+(defn- picked-health-potion [{:keys [healed-in-room hp hand] :as state}
+                            {:keys [rank] :as card}]
   (assoc state
-         :hp (if (:healed-in-room state)
-               (:hp state)
-               (min 20 (+ (:hp state) (:rank card))))
+         :hp (if healed-in-room
+               hp
+               (min 20 (+ hp rank)))
          :healed-in-room true
-         :hand (remove-card-from-hand (:hand state) card)))
+         :hand (remove-card-from-hand hand card)))
 
-(defn picked-diamonds-card [state card]
+(defn- picked-weapon [state card]
   (assoc state
          :weapon card
          :kill-list []
          :hand (remove-card-from-hand (:hand state) card)))
 
-;; TODO refactor
-(defn picked-spades-or-clubs-card [state {:keys [rank] :as card} opt]
-  (if (and (:weapon state) (not= :barehanded opt))
+(defn- deduct-health [hp amount]
+  (max 0 (- hp amount)))
+
+(defn- fight-barehanded [{:keys [hp hand] :as state} {:keys [rank] :as card}]
+  (assoc state
+         :hp (deduct-health hp rank)
+         :hand (remove-card-from-hand hand card)))
+
+(defn- fight-with-weapon [{:keys [kill-list hp hand] :as state}
+                          {:keys [rank] :as card}]
+  (let [last-kill (last kill-list)
+        can-use-weapon? (or (nil? last-kill) (> (:rank last-kill) rank))
+        weapon-rank (some-> state :weapon :rank)
+        health-lost (if can-use-weapon?
+                      (max 0 (- rank weapon-rank))
+                      rank)]
     (assoc state
-           :hp (max 0 (let [wr (some-> state :weapon :rank)
-                            last-kill (last (:kill-list state))]
-                        (if (or (nil? last-kill) (> (:rank last-kill) rank))
-                          (- (:hp state) (if (>= wr rank)
-                                           0
-                                           (- rank wr)))
-                          (- (:hp state) rank))))
-           :kill-list (let [last-kill (last (:kill-list state))]
-                        (if (or (nil? last-kill) (> (:rank last-kill) rank))
-                          (conj (vec (:kill-list state)) card)
-                          (:kill-list state)))
-           :hand (remove-card-from-hand (:hand state) card))
-    (assoc state
-           :hp (max 0 (- (:hp state) rank))
-           :hand (remove-card-from-hand (:hand state) card))))
+           :hp (deduct-health hp health-lost)
+           :kill-list (if can-use-weapon?
+                        (conj (vec kill-list) card)
+                        kill-list)
+           :hand (remove-card-from-hand hand card))))
+
+(defn- picked-monster [{:keys [weapon] :as state} card barehanded?]
+  (if (and weapon (not barehanded?))
+    (fight-with-weapon state card)
+    (fight-barehanded state card)))
 
 (defn picked-card
   ([state card]
    (picked-card state card nil))
-  ([state {:keys [suit] :as card} opt]
+  ([{:keys [hp] :as state} {:keys [suit] :as card} barehanded?]
    (cond
-     (is-dead state) state
-     (= suit :hearts) (picked-health-card state card)
-     (= suit :diamonds) (picked-diamonds-card state card)
-     :else (picked-spades-or-clubs-card state card opt))))
+     (is-dead? hp) state
+     (= suit :hearts) (picked-health-potion state card)
+     (= suit :diamonds) (picked-weapon state card)
+     :else (picked-monster state card barehanded?))))
 
-;; TODO maybe rename show-next-room-button? to can-go-to-next-room? and use it here
-(defn next-room [state]
-  (let [cards-in-hand (count (:hand state))
+(defn- fill-hand [hand deck]
+  (let [cards-in-hand (count hand)
         cards-to-get (- 4 cards-in-hand)]
-    (if (or (> cards-in-hand 1) (is-dead state))
-      state
+    {:hand (concat hand (take cards-to-get deck))
+     :deck (drop cards-to-get deck)}))
+
+(defn next-room [{:keys [hand deck] :as state}]
+  (if (can-go-to-next-room? state)
+    (let [{:keys [hand deck]} (fill-hand hand deck)]
       (-> state
-          (assoc :hand (concat (:hand state)
-                               (take cards-to-get (:deck state)))
-                 :deck (drop cards-to-get (:deck state)))
-          (dissoc :healed-in-room :fled)))))
+          (assoc :hand hand :deck deck)
+          (dissoc :healed-in-room :fled)))
+    state))
 
-(defn is-black-card? [{:keys [suit]}]
-  (and suit (contains? #{:spades :clubs} suit)))
+(defn- is-monster? [{:keys [suit]}]
+  (contains? #{:spades :clubs} suit))
 
-(defn is-red-card? [{:keys [suit]}]
-  (and suit (contains? #{:hearts :diamonds} suit)))
+(defn- is-potion-or-weapon? [{:keys [suit]}]
+  (contains? #{:hearts :diamonds} suit))
 
-;; Not happy with this... should we return a :win/:dead flag from picked-card?
 (defn check-game-state [{:keys [hp deck hand]}]
   (cond
-    (zero? hp) :dead
-    (and (> hp 0) (empty? deck) (<= (count hand) 1)
-         (or (is-red-card? (first hand)) (nil? (first hand)))) :win
-    :else nil))
+    (is-dead? hp)
+    :dead
+    
+    (and (is-alive? hp)
+         (empty? deck)
+         (<= (count hand) 1)
+         (or (nil? (first hand))
+             (is-potion-or-weapon? (first hand))))
+    :win
 
-(defn flee-room [state]
-  (let [cards-in-hand (count (:hand state))]
-    (if (or (< cards-in-hand 4) (:fled state) (is-dead state))
-      state
-      (let [new-deck (concat (:deck state) (shuffle (:hand state)))]
-        (-> state
-            (assoc :hand (take 4 new-deck)
-                   :deck (drop 4 new-deck)
-                   :fled true)
-            (dissoc :healed-in-room))))))
+    :else
+    nil))
 
-(defn can-pick-card [{:keys [hand deck]}]
+(defn flee-room [{:keys [hand deck] :as state}]
+  (if (can-flee? state)
+    (let [new-deck (concat deck (shuffle hand))]
+      (-> state
+          (assoc :hand (take 4 new-deck)
+                 :deck (drop 4 new-deck)
+                 :fled true)
+          (dissoc :healed-in-room)))
+    state))
+
+(defn can-pick-card? [{:keys [hand deck]}]
   (let [cards-in-hand (count hand)]
     (cond
       (> cards-in-hand 1) true
-      (and (= cards-in-hand 1) (is-black-card? (first hand)) (empty? deck)) true
+      (and (= cards-in-hand 1) (is-monster? (first hand)) (empty? deck)) true
       :else false)))
